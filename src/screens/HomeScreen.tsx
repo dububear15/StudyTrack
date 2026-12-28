@@ -15,6 +15,7 @@ import StatusView from '@/components/StatusView';
 import TaskCard from '@/components/TaskCard';
 import { useTasks } from '@/context/TaskContext';
 import { useAccount } from '@/context/AccountContext';
+import { useTheme } from '@/context/ThemeContext';
 import { useTaskReminder } from '@/hooks/useTaskReminder';
 import { formatLocalDate, getTaskDateStatus, parseLocalDate, startOfDay } from '@/utils/taskDates';
 import colors from '@/constants/colors';
@@ -30,6 +31,7 @@ export default function HomeScreen() {
     deleteTask,
   } = useTasks();
   const { profile } = useAccount();
+  const { palette } = useTheme();
   const { reminders, toggleReminder } = useTaskReminder();
 
   const openTasks = tasks.filter(task => !task.completed);
@@ -69,14 +71,14 @@ export default function HomeScreen() {
 
   const header = (
     <View>
-      <Text style={styles.date}>
+      <Text style={[styles.date, { color: palette.muted }]}>
         {new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase()}
       </Text>
 
-      <Text style={styles.greeting}>Hello, {profile?.name?.split(' ')[0] || 'Student'}</Text>
-      <Text style={styles.subtitle}>Let’s get things done.</Text>
+      <Text style={[styles.greeting, { color: palette.text }]}>Hello, {profile?.name?.split(' ')[0] || 'Student'}</Text>
+      <Text style={[styles.subtitle, { color: palette.muted }]}>Let’s get things done.</Text>
 
-      <View style={styles.summary}>
+      <View style={[styles.summary, { backgroundColor: palette.primary }]}>
         <View style={styles.summaryTop}>
           <MaterialCommunityIcons
             name="book-open-page-variant"
@@ -98,36 +100,36 @@ export default function HomeScreen() {
       </View>
 
       <View style={styles.statsRow}>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{overdue}</Text>
-          <Text style={styles.statLabel}>Overdue</Text>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <Text style={[styles.statValue, { color: palette.text }]}>{overdue}</Text>
+          <Text style={[styles.statLabel, { color: palette.muted }]}>Overdue</Text>
         </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{thisWeek}</Text>
-          <Text style={styles.statLabel}>This week</Text>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <Text style={[styles.statValue, { color: palette.text }]}>{thisWeek}</Text>
+          <Text style={[styles.statLabel, { color: palette.muted }]}>This week</Text>
         </View>
-        <View style={styles.statCard}>
-          <Text style={styles.statValue}>{openTasks.length}</Text>
-          <Text style={styles.statLabel}>Open tasks</Text>
+        <View style={[styles.statCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+          <Text style={[styles.statValue, { color: palette.text }]}>{openTasks.length}</Text>
+          <Text style={[styles.statLabel, { color: palette.muted }]}>Open tasks</Text>
         </View>
       </View>
 
-      <Pressable onPress={() => router.push('/calendar')} style={styles.plannerLink} accessibilityRole="button">
-        <View style={styles.plannerIcon}>
-          <MaterialCommunityIcons name="calendar-week-outline" size={18} color={colors.primary} />
+      <Pressable onPress={() => router.push('/calendar')} style={[styles.plannerLink, { backgroundColor: palette.lightBlue }]} accessibilityRole="button">
+        <View style={[styles.plannerIcon, { backgroundColor: palette.surface }]}>
+          <MaterialCommunityIcons name="calendar-week-outline" size={18} color={palette.primary} />
         </View>
         <View style={styles.plannerCopy}>
-          <Text style={styles.plannerTitle}>Open weekly planner</Text>
-          <Text style={styles.plannerSubtitle}>See deadlines day by day</Text>
+          <Text style={[styles.plannerTitle, { color: palette.text }]}>Open weekly planner</Text>
+          <Text style={[styles.plannerSubtitle, { color: palette.muted }]}>See deadlines day by day</Text>
         </View>
-        <MaterialCommunityIcons name="chevron-right" size={20} color={colors.muted} />
+        <MaterialCommunityIcons name="chevron-right" size={20} color={palette.muted} />
       </Pressable>
 
       <View style={styles.sectionRow}>
-        <Text style={styles.sectionTitle}>Next up</Text>
+        <Text style={[styles.sectionTitle, { color: palette.text }]}>Next up</Text>
 
         <Pressable onPress={() => router.push('/(tabs)/tasks')}>
-          <Text style={styles.seeAll}>See all</Text>
+          <Text style={[styles.seeAll, { color: palette.primary }]}>See all</Text>
         </Pressable>
       </View>
 

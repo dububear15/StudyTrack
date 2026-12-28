@@ -5,12 +5,14 @@ import { Link, router } from 'expo-router';
 import ScreenContainer from '@/components/ScreenContainer';
 import PrimaryButton from '@/components/PrimaryButton';
 import { useAccount } from '@/context/AccountContext';
+import { useTheme } from '@/context/ThemeContext';
 import type { AuthFieldErrors } from '@/types/studytrack';
 import { isValidEmail } from '@/utils/taskFilters';
 import colors from '@/constants/colors';
 
 export default function RegisterScreen() {
   const { createAccount } = useAccount();
+  const { palette } = useTheme();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -63,80 +65,84 @@ export default function RegisterScreen() {
       >
         <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
           <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={goBack} style={styles.back}>
-            <MaterialCommunityIcons name="arrow-left" size={23} color={colors.text} />
+            <MaterialCommunityIcons name="arrow-left" size={23} color={palette.text} />
           </Pressable>
           <View style={styles.intro}>
-            <View style={styles.icon}><MaterialCommunityIcons name="account-plus-outline" size={27} color="#FFFFFF" /></View>
-            <Text style={styles.heading}>Create your account</Text>
-            <Text style={styles.subtitle}>Create an account to sync your tasks across devices.</Text>
+            <View style={[styles.icon, { backgroundColor: palette.primary }]}><MaterialCommunityIcons name="account-plus-outline" size={27} color="#FFFFFF" /></View>
+            <Text style={[styles.heading, { color: palette.text }]}>Create your account</Text>
+            <Text style={[styles.subtitle, { color: palette.muted }]}>Create an account to sync your tasks across devices.</Text>
           </View>
           <View style={styles.form}>
-            <View style={styles.formCard}>
-              <Text style={styles.label}>Full name</Text>
+            <View style={[styles.formCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+              <Text style={[styles.label, { color: palette.text }]}>Full name</Text>
               <TextInput
                 value={name}
                 onChangeText={value => { setName(value); if (fieldErrors.name) setFieldErrors(prev => ({ ...prev, name: undefined })); }}
                 placeholder="Enter your name"
-                style={[styles.input, !!fieldErrors.name && styles.inputError]}
+                placeholderTextColor={palette.muted}
+                style={[styles.input, { backgroundColor: palette.surface, borderColor: fieldErrors.name ? palette.red : palette.border, color: palette.text }]}
                 autoComplete="name"
                 returnKeyType="next"
               />
-              {!!fieldErrors.name && <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.name}</Text>}
+              {!!fieldErrors.name && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{fieldErrors.name}</Text>}
 
-              <Text style={styles.label}>Email</Text>
+              <Text style={[styles.label, { color: palette.text }]}>Email</Text>
               <TextInput
                 value={email}
                 onChangeText={value => { setEmail(value); if (fieldErrors.email) setFieldErrors(prev => ({ ...prev, email: undefined })); }}
                 placeholder="you@example.com"
-                style={[styles.input, !!fieldErrors.email && styles.inputError]}
+                placeholderTextColor={palette.muted}
+                style={[styles.input, { backgroundColor: palette.surface, borderColor: fieldErrors.email ? palette.red : palette.border, color: palette.text }]}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
                 returnKeyType="next"
               />
-              {!!fieldErrors.email && <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.email}</Text>}
+              {!!fieldErrors.email && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{fieldErrors.email}</Text>}
 
-              <Text style={styles.label}>Password</Text>
+              <Text style={[styles.label, { color: palette.text }]}>Password</Text>
               <View style={styles.passwordWrap}>
                 <TextInput
                   value={password}
                   onChangeText={value => { setPassword(value); if (fieldErrors.password) setFieldErrors(prev => ({ ...prev, password: undefined })); }}
                   placeholder="At least 8 characters"
-                  style={[styles.passwordInput, !!fieldErrors.password && styles.inputError]}
+                  placeholderTextColor={palette.muted}
+                  style={[styles.passwordInput, { backgroundColor: palette.surface, borderColor: fieldErrors.password ? palette.red : palette.border, color: palette.text }]}
                   secureTextEntry={!showPassword}
                   autoComplete="new-password"
                   returnKeyType="next"
                 />
                 <Pressable onPress={() => setShowPassword(value => !value)} style={styles.eyeButton} accessibilityRole="button" accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}>
-                  <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+                  <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={palette.muted} />
                 </Pressable>
               </View>
-              {!!fieldErrors.password && <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.password}</Text>}
+              {!!fieldErrors.password && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{fieldErrors.password}</Text>}
 
-              <Text style={styles.label}>Confirm password</Text>
+              <Text style={[styles.label, { color: palette.text }]}>Confirm password</Text>
               <View style={styles.passwordWrap}>
                 <TextInput
                   value={confirmPassword}
                   onChangeText={value => { setConfirmPassword(value); if (fieldErrors.confirmPassword) setFieldErrors(prev => ({ ...prev, confirmPassword: undefined })); }}
                   placeholder="Re-enter your password"
-                  style={[styles.passwordInput, !!fieldErrors.confirmPassword && styles.inputError]}
+                  placeholderTextColor={palette.muted}
+                  style={[styles.passwordInput, { backgroundColor: palette.surface, borderColor: fieldErrors.confirmPassword ? palette.red : palette.border, color: palette.text }]}
                   secureTextEntry={!showConfirmPassword}
                   autoComplete="new-password"
                   returnKeyType="done"
                   onSubmitEditing={() => { void register(); }}
                 />
                 <Pressable onPress={() => setShowConfirmPassword(value => !value)} style={styles.eyeButton} accessibilityRole="button" accessibilityLabel={showConfirmPassword ? 'Hide password' : 'Show password'}>
-                  <MaterialCommunityIcons name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+                  <MaterialCommunityIcons name={showConfirmPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={palette.muted} />
                 </Pressable>
               </View>
-              {!!fieldErrors.confirmPassword && <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.confirmPassword}</Text>}
+              {!!fieldErrors.confirmPassword && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{fieldErrors.confirmPassword}</Text>}
 
-              {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+              {!!error && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{error}</Text>}
               <PrimaryButton title={busy ? 'Creating account…' : 'Create Account'} onPress={() => { void register(); }} style={styles.submit} disabled={busy} />
-              <Text style={styles.helper}>Your account and tasks are stored securely in your StudyTrack cloud database.</Text>
+              <Text style={[styles.helper, { color: palette.muted }]}>Your account and tasks are stored securely in your StudyTrack cloud database.</Text>
             </View>
           </View>
-          <View style={styles.footer}><Text style={styles.helper}>Already registered?</Text><Link href="/login" style={styles.link}>Sign In</Link></View>
+          <View style={styles.footer}><Text style={[styles.helper, { color: palette.muted }]}>Already registered?</Text><Link href="/login" style={[styles.link, { color: palette.primary }]}>Sign In</Link></View>
         </ScrollView>
       </KeyboardAvoidingView>
     </ScreenContainer>

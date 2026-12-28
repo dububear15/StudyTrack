@@ -122,8 +122,14 @@ export function toFriendlyError(
   if (upperCode === 'REQUEST_TIMEOUT' || lower.includes('took too long')) {
     return 'The connection is slow or timed out. Please try again.';
   }
-  if (lower.includes('network request failed') || lower.includes('failed to fetch') || lower.includes('network error')) {
-    return 'No internet connection. Check your Wi-Fi or mobile data and try again.';
+  if (
+    lower.includes('network request failed')
+    || lower.includes('failed to fetch')
+    || lower.includes('network error')
+    || lower.includes('unknownhostexception')
+    || lower.includes('unable to resolve host')
+  ) {
+    return 'No internet connection or cannot reach Supabase. Check your Wi-Fi or mobile data, verify your Supabase URL in .env, and try again.';
   }
   if (isAuthExpiredError(error)) {
     return 'Your session has expired. Please sign in again.';

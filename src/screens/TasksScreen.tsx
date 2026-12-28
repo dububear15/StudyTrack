@@ -16,6 +16,7 @@ import ScreenContainer from '@/components/ScreenContainer';
 import StatusView from '@/components/StatusView';
 import TaskCard from '@/components/TaskCard';
 import { useTasks } from '@/context/TaskContext';
+import { useTheme } from '@/context/ThemeContext';
 import { useTaskReminder } from '@/hooks/useTaskReminder';
 import { useFilterStore } from '@/store/useFilterStore';
 import { taskTypeOptions } from '@/constants/taskTypes';
@@ -36,6 +37,7 @@ export default function TasksScreen() {
     deleteTask,
   } = useTasks();
   const { reminders, toggleReminder } = useTaskReminder();
+  const { palette } = useTheme();
 
   const search = useFilterStore(state => state.searchQuery);
   const filter = useFilterStore(state => state.statusFilter);
@@ -124,30 +126,31 @@ export default function TasksScreen() {
     <ScreenContainer style={styles.container}>
       <View style={styles.headingRow}>
         <View>
-          <Text style={styles.heading}>My Tasks</Text>
-          <Text style={styles.subheading}>
+          <Text style={[styles.heading, { color: palette.text }]}>My Tasks</Text>
+          <Text style={[styles.subheading, { color: palette.muted }]}>
             {filteredTasks.length} shown · {tasks.filter(task => !task.completed).length} open
           </Text>
         </View>
-        <Pressable onPress={() => router.push('/add-task')} style={styles.addButton} accessibilityRole="button">
+        <Pressable onPress={() => router.push('/add-task')} style={[styles.addButton, { backgroundColor: palette.primary }]} accessibilityRole="button">
           <MaterialCommunityIcons name="plus" size={17} color="#FFFFFF" />
           <Text style={styles.addText}>Add</Text>
         </Pressable>
       </View>
 
-      <View style={styles.searchBox}>
-        <MaterialCommunityIcons name="magnify" size={20} color={colors.muted} />
+      <View style={[styles.searchBox, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+        <MaterialCommunityIcons name="magnify" size={20} color={palette.muted} />
         <TextInput
           value={search}
           onChangeText={setSearch}
           placeholder="Search title, subject, or notes"
-          style={styles.searchInput}
+          placeholderTextColor={palette.muted}
+          style={[styles.searchInput, { color: palette.text }]}
           returnKeyType="search"
           accessibilityLabel="Search tasks"
         />
         {hasFilters && (
           <Pressable onPress={resetFilters} hitSlop={8} accessibilityRole="button" accessibilityLabel="Clear search and filters">
-            <MaterialCommunityIcons name="close-circle" size={18} color={colors.muted} />
+            <MaterialCommunityIcons name="close-circle" size={18} color={palette.muted} />
           </Pressable>
         )}
       </View>
@@ -158,9 +161,12 @@ export default function TasksScreen() {
             <Pressable
               key={item}
               onPress={() => setFilter(item)}
-              style={[styles.filter, filter === item && styles.activeFilter]}
+              style={[
+                styles.filter,
+                { backgroundColor: filter === item ? palette.primary : palette.chip },
+              ]}
             >
-              <Text style={[styles.filterText, filter === item && styles.activeFilterText]}>{item}</Text>
+              <Text style={[styles.filterText, { color: filter === item ? '#FFFFFF' : palette.text }]}>{item}</Text>
             </Pressable>
           ))}
         </ScrollView>
@@ -169,9 +175,12 @@ export default function TasksScreen() {
             <Pressable
               key={item.value}
               onPress={() => setTypeFilter(item.value)}
-              style={[styles.filter, typeFilter === item.value && styles.activeTypeFilter]}
+              style={[
+                styles.filter,
+                { backgroundColor: typeFilter === item.value ? palette.text : palette.chip },
+              ]}
             >
-              <Text style={[styles.filterText, typeFilter === item.value && styles.activeFilterText]}>{item.label}</Text>
+              <Text style={[styles.filterText, { color: typeFilter === item.value ? palette.background : palette.text }]}>{item.label}</Text>
             </Pressable>
           ))}
         </ScrollView>

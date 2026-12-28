@@ -20,6 +20,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import FormField from '@/components/FormField';
 import PrimaryButton from '@/components/PrimaryButton';
 import { useTasks } from '@/context/TaskContext';
+import { useTheme } from '@/context/ThemeContext';
 import { taskTypeOptions } from '@/constants/taskTypes';
 import type { TaskFieldErrors, TaskPriority, TaskType } from '@/types/studytrack';
 import { formatLocalDate, formatShortDate, parseLocalDate } from '@/utils/taskDates';
@@ -35,6 +36,7 @@ export interface AddTaskScreenProps {
 
 export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProps) {
   const { tasks, addTask, updateTask } = useTasks();
+  const { palette } = useTheme();
   const editingTask = useMemo(
     () => tasks.find(task => task.id === taskId),
     [taskId, tasks],
@@ -123,7 +125,7 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: palette.background }]}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -137,11 +139,11 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
               <MaterialCommunityIcons
                 name="arrow-left"
                 size={23}
-                color={colors.text}
+                color={palette.text}
               />
             </Pressable>
 
-            <Text style={styles.heading}>
+            <Text style={[styles.heading, { color: palette.text }]}>
               {editingTask ? 'Edit Task' : 'Add Task'}
             </Text>
           </View>
@@ -172,7 +174,7 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
             error={fieldErrors.subject}
           />
 
-          <Text style={styles.label}>Activity Type</Text>
+          <Text style={[styles.label, { color: palette.text }]}>Activity Type</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.typeRow}>
             {taskTypeOptions.map(item => (
               <Pressable
@@ -180,41 +182,63 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
                 accessibilityRole="radio"
                 accessibilityState={{ checked: type === item.value }}
                 onPress={() => setType(item.value)}
-                style={[styles.typeChoice, type === item.value && styles.selected]}
+                style={[
+                  styles.typeChoice,
+                  {
+                    backgroundColor: type === item.value ? palette.lightBlue : palette.surface,
+                    borderColor: type === item.value ? palette.primary : palette.border,
+                  },
+                ]}
               >
-                <MaterialCommunityIcons name={item.icon} size={15} color={type === item.value ? colors.primary : colors.muted} />
-                <Text style={[styles.typeText, type === item.value && styles.selectedText]}>{item.label}</Text>
+                <MaterialCommunityIcons name={item.icon} size={15} color={type === item.value ? palette.primary : palette.muted} />
+                <Text style={[styles.typeText, { color: type === item.value ? palette.primary : palette.muted }]}>{item.label}</Text>
               </Pressable>
             ))}
           </ScrollView>
 
-          <Text style={styles.label}>Due Date <Text style={styles.optional}>(optional)</Text></Text>
+          <Text style={[styles.label, { color: palette.text }]}>Due Date <Text style={[styles.optional, { color: palette.muted }]}>(optional)</Text></Text>
           {Platform.OS === 'web' ? (
             <>
               <TextInput
                 value={dueDate}
                 onChangeText={value => { setDueDate(value); clearFieldError('dueDate'); }}
                 placeholder="YYYY-MM-DD"
-                style={[styles.input, !!fieldErrors.dueDate && styles.inputError]}
+                placeholderTextColor={palette.muted}
+                style={[
+                  styles.input,
+                  {
+                    backgroundColor: palette.surface,
+                    borderColor: fieldErrors.dueDate ? palette.red : palette.border,
+                    color: palette.text,
+                  },
+                ]}
                 keyboardType="numbers-and-punctuation"
                 accessibilityLabel="Due date in year month day format"
               />
-              {!!fieldErrors.dueDate && <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.dueDate}</Text>}
+              {!!fieldErrors.dueDate && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{fieldErrors.dueDate}</Text>}
             </>
           ) : (
             <View>
-              <View style={[styles.dateField, !!fieldErrors.dueDate && styles.inputError]}>
+              <View
+                style={[
+                  styles.dateField,
+                  {
+                    backgroundColor: palette.surface,
+                    borderColor: fieldErrors.dueDate ? palette.red : palette.border,
+                  },
+                ]}
+              >
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Due date: ${dueDate ? formatShortDate(dueDate) : 'not selected'}. Open date picker`}
                   onPress={openDatePicker}
                   style={styles.dateChoice}
                 >
-                  <MaterialCommunityIcons name="calendar-month-outline" size={19} color={colors.primary} />
-                  <Text style={[styles.dateValue, !dueDate && styles.datePlaceholder]}>
+                  <MaterialCommunityIcons name="calendar-month-outline" size={19} color={palette.primary} />
+                  <Text style={[styles.dateValue, { color: dueDate ? palette.text : palette.muted }]}>
                     {dueDate ? formatShortDate(dueDate) : 'Choose a due date'}
                   </Text>
-                  <MaterialCommunityIcons name="chevron-down" size={19} color={colors.muted} />
+                  <MaterialCommunityIcons name="chevron-down" size={19} color={palette.muted} />
                 </Pressable>
                 {!!dueDate && (
                   <Pressable
@@ -223,17 +247,25 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
                     onPress={() => { setDueDate(''); clearFieldError('dueDate'); }}
                     style={styles.clearDate}
                   >
-                    <MaterialCommunityIcons name="close-circle" size={18} color={colors.muted} />
+                    <MaterialCommunityIcons name="close-circle" size={18} color={palette.muted} />
                   </Pressable>
                 )}
               </View>
-              {!!fieldErrors.dueDate && <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.dueDate}</Text>}
+              {!!fieldErrors.dueDate && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{fieldErrors.dueDate}</Text>}
             </View>
           )}
 
-          <Text style={styles.label}>Estimated Study Time <Text style={styles.optional}>(optional)</Text></Text>
-          <View style={[styles.durationField, !!fieldErrors.durationMinutes && styles.inputError]}>
-            <MaterialCommunityIcons name="timer-outline" size={18} color={colors.muted} />
+          <Text style={[styles.label, { color: palette.text }]}>Estimated Study Time <Text style={[styles.optional, { color: palette.muted }]}>(optional)</Text></Text>
+          <View
+            style={[
+              styles.durationField,
+              {
+                backgroundColor: palette.surface,
+                borderColor: fieldErrors.durationMinutes ? palette.red : palette.border,
+              },
+            ]}
+          >
+            <MaterialCommunityIcons name="timer-outline" size={18} color={palette.muted} />
             <TextInput
               value={durationMinutes}
               onChangeText={value => {
@@ -241,23 +273,30 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
                 clearFieldError('durationMinutes');
               }}
               placeholder="e.g. 45"
-              style={styles.durationInput}
+              placeholderTextColor={palette.muted}
+              style={[styles.durationInput, { color: palette.text }]}
               keyboardType="number-pad"
               accessibilityLabel="Estimated study time in minutes"
             />
-            <Text style={styles.durationUnit}>minutes</Text>
+            <Text style={[styles.durationUnit, { color: palette.muted }]}>minutes</Text>
           </View>
-          {!!fieldErrors.durationMinutes && <Text accessibilityRole="alert" style={styles.error}>{fieldErrors.durationMinutes}</Text>}
+          {!!fieldErrors.durationMinutes && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{fieldErrors.durationMinutes}</Text>}
 
-          <Text style={styles.label}>Priority</Text>
+          <Text style={[styles.label, { color: palette.text }]}>Priority</Text>
           <View style={styles.priorityRow}>
             {priorityOptions.map(item => (
               <Pressable
                 key={item}
                 onPress={() => setPriority(item)}
-                style={[styles.priorityChoice, priority === item && styles.selected]}
+                style={[
+                  styles.priorityChoice,
+                  {
+                    backgroundColor: priority === item ? palette.lightBlue : palette.surface,
+                    borderColor: priority === item ? palette.primary : palette.border,
+                  },
+                ]}
               >
-                <Text style={[styles.priorityText, priority === item && styles.selectedText]}>
+                <Text style={[styles.priorityText, { color: priority === item ? palette.primary : palette.muted }]}>
                   {item}
                 </Text>
               </Pressable>
@@ -277,7 +316,7 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
             error={fieldErrors.description}
           />
 
-          <Text style={styles.counter}>{description.length}/500</Text>
+          <Text style={[styles.counter, { color: palette.muted }]}>{description.length}/500</Text>
 
           <PrimaryButton
             title={saving ? 'Saving…' : editingTask ? 'Update Task' : duplicateTask ? 'Save Anyway' : 'Save Task'}

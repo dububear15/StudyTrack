@@ -14,11 +14,13 @@ import { Link, router } from 'expo-router';
 import ScreenContainer from '@/components/ScreenContainer';
 import PrimaryButton from '@/components/PrimaryButton';
 import { useAccount } from '@/context/AccountContext';
+import { useTheme } from '@/context/ThemeContext';
 import { isValidEmail } from '@/utils/taskFilters';
 import colors from '@/constants/colors';
 
 export default function LoginScreen() {
   const { signIn, profile, sessionMessage, clearSessionMessage } = useAccount();
+  const { palette } = useTheme();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -71,12 +73,12 @@ export default function LoginScreen() {
             <MaterialCommunityIcons
               name="arrow-left"
               size={23}
-              color={colors.text}
+              color={palette.text}
             />
           </Pressable>
 
           <View style={styles.logo}>
-            <View style={styles.logoIcon}>
+            <View style={[styles.logoIcon, { backgroundColor: palette.primary }]}>
               <MaterialCommunityIcons
                 name="school"
                 size={30}
@@ -84,34 +86,36 @@ export default function LoginScreen() {
               />
             </View>
 
-            <Text style={styles.brand}>
-              Study<Text style={styles.blue}>Track</Text>
+            <Text style={[styles.brand, { color: palette.text }]}>
+              Study<Text style={[styles.blue, { color: palette.primary }]}>Track</Text>
             </Text>
 
-            <Text style={styles.subtitle}>Welcome back! Sign in to continue.</Text>
+            <Text style={[styles.subtitle, { color: palette.muted }]}>Welcome back! Sign in to continue.</Text>
           </View>
 
           <View style={styles.form}>
-            <View style={styles.formCard}>
-              <Text style={styles.label}>Email</Text>
+            <View style={[styles.formCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+              <Text style={[styles.label, { color: palette.text }]}>Email</Text>
               <TextInput
                 value={email}
                 onChangeText={setEmail}
                 placeholder="Enter your email"
-                style={styles.input}
+                placeholderTextColor={palette.muted}
+                style={[styles.input, { backgroundColor: palette.surface, borderColor: palette.border, color: palette.text }]}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
                 accessibilityLabel="Email address"
               />
 
-              <Text style={styles.label}>Password</Text>
+              <Text style={[styles.label, { color: palette.text }]}>Password</Text>
               <View style={styles.passwordWrap}>
                 <TextInput
                   value={password}
                   onChangeText={setPassword}
                   placeholder="Enter password"
-                  style={styles.passwordInput}
+                  placeholderTextColor={palette.muted}
+                  style={[styles.passwordInput, { backgroundColor: palette.surface, borderColor: palette.border, color: palette.text }]}
                   secureTextEntry={!showPassword}
                   autoComplete="current-password"
                   onSubmitEditing={() => { void handleSignIn(); }}
@@ -122,23 +126,23 @@ export default function LoginScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={colors.muted} />
+                  <MaterialCommunityIcons name={showPassword ? 'eye-off-outline' : 'eye-outline'} size={20} color={palette.muted} />
                 </Pressable>
               </View>
 
               {!!(error || sessionMessage) && (
-                <Text accessibilityRole="alert" style={styles.error}>
+                <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>
                   {error || sessionMessage}
                 </Text>
               )}
-              {!profile && <Text style={styles.helper}>Create a StudyTrack account to sync your tasks across devices.</Text>}
+              {!profile && <Text style={[styles.helper, { color: palette.muted }]}>Create a StudyTrack account to sync your tasks across devices.</Text>}
               <PrimaryButton title={busy ? 'Signing in…' : 'Sign In'} onPress={() => { void handleSignIn(); }} disabled={busy} />
             </View>
           </View>
 
           <View style={styles.signupRow}>
-            <Text style={styles.signup}>Don’t have an account?</Text>
-            <Link href="/register" style={styles.link}>Sign Up</Link>
+            <Text style={[styles.signup, { color: palette.text }]}>Don’t have an account?</Text>
+            <Link href="/register" style={[styles.link, { color: palette.primary }]}>Sign Up</Link>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

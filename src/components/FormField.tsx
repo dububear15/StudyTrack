@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
-import colors from '@/constants/colors';
+import { useTheme } from '@/context/ThemeContext';
 
 export interface FormFieldProps extends TextInputProps {
   label: string;
@@ -15,19 +15,28 @@ export default function FormField({
   style,
   ...inputProps
 }: FormFieldProps) {
+  const { palette } = useTheme();
   return (
     <View>
-      <Text style={styles.label}>
+      <Text style={[styles.label, { color: palette.text }]}>
         {label}
-        {optional && <Text style={styles.optional}> (optional)</Text>}
+        {optional && <Text style={[styles.optional, { color: palette.muted }]}> (optional)</Text>}
       </Text>
       <TextInput
-        style={[styles.input, !!error && styles.inputError, style]}
-        placeholderTextColor={colors.muted}
+        style={[
+          styles.input,
+          {
+            backgroundColor: palette.surface,
+            borderColor: error ? palette.red : palette.border,
+            color: palette.text,
+          },
+          style,
+        ]}
+        placeholderTextColor={palette.muted}
         {...inputProps}
       />
       {!!error && (
-        <Text accessibilityRole="alert" style={styles.error}>
+        <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>
           {error}
         </Text>
       )}
@@ -37,31 +46,22 @@ export default function FormField({
 
 const styles = StyleSheet.create({
   label: {
-    color: colors.text,
     fontSize: 12,
     fontWeight: '700',
     marginBottom: 7,
     marginTop: 12,
   },
   optional: {
-    color: colors.muted,
     fontWeight: '400',
   },
   input: {
     height: 43,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: 9,
-    backgroundColor: '#FFFFFF',
     paddingHorizontal: 12,
     fontSize: 12,
-    color: colors.text,
-  },
-  inputError: {
-    borderColor: colors.red,
   },
   error: {
-    color: colors.red,
     fontSize: 11,
     lineHeight: 15,
     marginTop: 4,

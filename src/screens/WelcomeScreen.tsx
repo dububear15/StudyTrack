@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Link, router } from 'expo-router';
 import ScreenContainer from '@/components/ScreenContainer';
 import PrimaryButton from '@/components/PrimaryButton';
+import { useTheme } from '@/context/ThemeContext';
 import colors from '@/constants/colors';
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
@@ -15,6 +16,7 @@ const featureItems: readonly { icon: IconName; title: string; subtitle: string }
 ];
 
 export default function WelcomeScreen() {
+  const { palette } = useTheme();
   return (
     <ScreenContainer style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -23,8 +25,8 @@ export default function WelcomeScreen() {
             <MaterialCommunityIcons name="school" size={27} color="#FFFFFF" />
           </View>
           <View>
-            <Text style={styles.logoText}>Study<Text style={styles.blue}>Track</Text></Text>
-            <Text style={styles.tagline}>Plan today. Achieve tomorrow.</Text>
+            <Text style={[styles.logoText, { color: palette.text }]}>Study<Text style={[styles.blue, { color: palette.primary }]}>Track</Text></Text>
+            <Text style={[styles.tagline, { color: palette.muted }]}>Plan today. Achieve tomorrow.</Text>
           </View>
         </View>
 
@@ -40,19 +42,19 @@ export default function WelcomeScreen() {
         </View>
 
         <View style={styles.intro}>
-          <Text style={styles.heading}>Your study journey starts here</Text>
-          <Text style={styles.description}>
+          <Text style={[styles.heading, { color: palette.text }]}>Your study journey starts here</Text>
+          <Text style={[styles.description, { color: palette.muted }]}>
             Organize assignments, prepare for exams, and keep all of your study goals in one place.
           </Text>
 
           <View style={styles.features}>
             {featureItems.map(item => (
-              <View key={item.title} style={styles.feature}>
-                <View style={styles.featureIcon}>
-                  <MaterialCommunityIcons name={item.icon} size={19} color={colors.primary} />
+              <View key={item.title} style={[styles.feature, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                <View style={[styles.featureIcon, { backgroundColor: palette.lightBlue }]}>
+                  <MaterialCommunityIcons name={item.icon} size={19} color={palette.primary} />
                 </View>
-                <Text style={styles.featureTitle}>{item.title}</Text>
-                <Text style={styles.featureSubtitle}>{item.subtitle}</Text>
+                <Text style={[styles.featureTitle, { color: palette.text }]}>{item.title}</Text>
+                <Text style={[styles.featureSubtitle, { color: palette.muted }]}>{item.subtitle}</Text>
               </View>
             ))}
           </View>
@@ -62,10 +64,10 @@ export default function WelcomeScreen() {
           <PrimaryButton title="Get Started" onPress={() => router.push('/register')} />
 
           <View style={styles.linkRow}>
-            <Text style={styles.signin}>Already have an account?</Text>
+            <Text style={[styles.signin, { color: palette.text }]}>Already have an account?</Text>
             <Link href="/login" asChild>
               <Pressable accessibilityRole="button" hitSlop={8}>
-                <Text style={styles.link}>Sign In</Text>
+                <Text style={[styles.link, { color: palette.primary }]}>Sign In</Text>
               </Pressable>
             </Link>
           </View>

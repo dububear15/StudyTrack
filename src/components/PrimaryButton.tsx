@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
-import colors from '@/constants/colors';
+import { useTheme } from '@/context/ThemeContext';
 
 export interface PrimaryButtonProps {
   title: string;
@@ -17,6 +17,7 @@ export default function PrimaryButton({
   style,
   disabled = false,
 }: PrimaryButtonProps) {
+  const { palette } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -25,13 +26,15 @@ export default function PrimaryButton({
       disabled={disabled}
       style={({ pressed }) => [
         styles.button,
-        outline && styles.outline,
+        outline
+          ? { backgroundColor: palette.surface, borderWidth: 1, borderColor: palette.border }
+          : { backgroundColor: palette.primary },
         pressed && styles.pressed,
         disabled && styles.disabled,
         style,
       ]}
     >
-      <Text style={[styles.text, outline && styles.outlineText]}>
+      <Text style={[styles.text, outline && { color: palette.text }]}>
         {title}
       </Text>
     </Pressable>
@@ -44,14 +47,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 12,
     borderRadius: 9,
-    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  outline: {
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
   pressed: {
     opacity: 0.8,
@@ -61,8 +58,5 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 15,
     fontWeight: '700',
-  },
-  outlineText: {
-    color: colors.text,
   },
 });

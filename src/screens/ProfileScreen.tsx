@@ -16,12 +16,14 @@ import { router } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import PrimaryButton from '@/components/PrimaryButton';
 import { useAccount } from '@/context/AccountContext';
+import { useTheme } from '@/context/ThemeContext';
 import { openAppSettings, pickProfilePhoto } from '@/services/device';
 import { useProfileStore } from '@/store/useProfileStore';
 import colors from '@/constants/colors';
 
 export default function ProfileScreen() {
   const { profile, updateProfile, signOut } = useAccount();
+  const { palette } = useTheme();
   const photoUri = useProfileStore(state => state.photoUri);
   const setPhotoUri = useProfileStore(state => state.setPhotoUri);
 
@@ -107,19 +109,19 @@ export default function ProfileScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView style={[styles.safe, { backgroundColor: palette.background }]}>
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       >
         <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
           <Pressable onPress={goBack} style={styles.back} accessibilityRole="button">
-            <MaterialCommunityIcons name="arrow-left" size={23} color={colors.text} />
-            <Text style={styles.backText}>Profile</Text>
+            <MaterialCommunityIcons name="arrow-left" size={23} color={palette.text} />
+            <Text style={[styles.backText, { color: palette.text }]}>Profile</Text>
           </Pressable>
 
-          <View style={styles.banner}>
-            <View style={styles.avatar}>
+          <View style={[styles.banner, { backgroundColor: palette.primary }]}>
+            <View style={[styles.avatar, { borderColor: palette.background }]}>
               {photoUri ? (
                 <Image source={{ uri: photoUri }} style={styles.avatarImage} accessibilityLabel="Profile photo" />
               ) : (
@@ -128,27 +130,27 @@ export default function ProfileScreen() {
             </View>
           </View>
 
-          <Text style={styles.name}>{(profile?.name || '').toUpperCase()}</Text>
-          <Text style={styles.email}>{profile?.email}</Text>
+          <Text style={[styles.name, { color: palette.text }]}>{(profile?.name || '').toUpperCase()}</Text>
+          <Text style={[styles.email, { color: palette.muted }]}>{profile?.email}</Text>
 
           <View style={styles.photoActions}>
             <Pressable
               onPress={() => { void handlePickPhoto('library'); }}
               disabled={photoBusy}
-              style={styles.photoButton}
+              style={[styles.photoButton, { backgroundColor: palette.lightBlue, borderColor: palette.border }]}
               accessibilityRole="button"
             >
-              <MaterialCommunityIcons name="image-outline" size={16} color={colors.primary} />
-              <Text style={styles.photoButtonText}>Choose photo</Text>
+              <MaterialCommunityIcons name="image-outline" size={16} color={palette.primary} />
+              <Text style={[styles.photoButtonText, { color: palette.primary }]}>Choose photo</Text>
             </Pressable>
             <Pressable
               onPress={() => { void handlePickPhoto('camera'); }}
               disabled={photoBusy}
-              style={styles.photoButton}
+              style={[styles.photoButton, { backgroundColor: palette.lightBlue, borderColor: palette.border }]}
               accessibilityRole="button"
             >
-              <MaterialCommunityIcons name="camera-outline" size={16} color={colors.primary} />
-              <Text style={styles.photoButtonText}>Take photo</Text>
+              <MaterialCommunityIcons name="camera-outline" size={16} color={palette.primary} />
+              <Text style={[styles.photoButtonText, { color: palette.primary }]}>Take photo</Text>
             </Pressable>
           </View>
 
@@ -158,7 +160,7 @@ export default function ProfileScreen() {
               style={styles.removePhoto}
               accessibilityRole="button"
             >
-              <Text style={styles.removePhotoText}>Remove photo</Text>
+              <Text style={[styles.removePhotoText, { color: palette.muted }]}>Remove photo</Text>
             </Pressable>
           )}
 
@@ -166,31 +168,45 @@ export default function ProfileScreen() {
             <View style={styles.permissionBox} accessibilityRole="alert">
               <Text style={styles.permissionText}>{photoStatus.message}</Text>
               {photoStatus.blocked && (
-                <Pressable onPress={() => { void openAppSettings(); }} style={styles.settingsLink} accessibilityRole="button">
+                <Pressable onPress={() => { void openAppSettings(); }} style={[styles.settingsLink, { backgroundColor: palette.primary }]} accessibilityRole="button">
                   <Text style={styles.settingsLinkText}>Open Settings</Text>
                 </Pressable>
               )}
             </View>
           )}
 
-          <View style={styles.panel}>
-            <Text style={styles.panelTitle}>Account information</Text>
-            <Text style={styles.label}>Full name</Text>
-            <TextInput value={name} onChangeText={setName} editable={editing} style={[styles.input, !editing && styles.readOnly]} autoComplete="name" />
-            <Text style={styles.label}>Email</Text>
-            <TextInput value={profile?.email || ''} editable={false} style={[styles.input, styles.readOnly]} />
+          <View style={[styles.panel, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+            <Text style={[styles.panelTitle, { color: palette.text }]}>Account information</Text>
+            <Text style={[styles.label, { color: palette.muted }]}>Full name</Text>
+            <TextInput
+              value={name}
+              onChangeText={setName}
+              editable={editing}
+              style={[
+                styles.input,
+                { borderColor: palette.border, color: editing ? palette.text : palette.muted },
+                !editing && { backgroundColor: palette.subtle },
+              ]}
+              autoComplete="name"
+            />
+            <Text style={[styles.label, { color: palette.muted }]}>Email</Text>
+            <TextInput
+              value={profile?.email || ''}
+              editable={false}
+              style={[styles.input, { backgroundColor: palette.subtle, borderColor: palette.border, color: palette.muted }]}
+            />
             {editing && (
               <>
-                <Text style={styles.sectionTitle}>Change password (optional)</Text>
-                <Text style={styles.label}>Current password</Text>
-                <TextInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry style={styles.input} autoComplete="current-password" />
-                <Text style={styles.label}>New password</Text>
-                <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry style={styles.input} autoComplete="new-password" />
-                <Text style={styles.label}>Confirm new password</Text>
-                <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry style={styles.input} autoComplete="new-password" />
+                <Text style={[styles.sectionTitle, { color: palette.text }]}>Change password (optional)</Text>
+                <Text style={[styles.label, { color: palette.muted }]}>Current password</Text>
+                <TextInput value={currentPassword} onChangeText={setCurrentPassword} secureTextEntry style={[styles.input, { borderColor: palette.border, color: palette.text }]} autoComplete="current-password" />
+                <Text style={[styles.label, { color: palette.muted }]}>New password</Text>
+                <TextInput value={newPassword} onChangeText={setNewPassword} secureTextEntry style={[styles.input, { borderColor: palette.border, color: palette.text }]} autoComplete="new-password" />
+                <Text style={[styles.label, { color: palette.muted }]}>Confirm new password</Text>
+                <TextInput value={confirmPassword} onChangeText={setConfirmPassword} secureTextEntry style={[styles.input, { borderColor: palette.border, color: palette.text }]} autoComplete="new-password" />
               </>
             )}
-            {!!error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
+            {!!error && <Text accessibilityRole="alert" style={[styles.error, { color: palette.red }]}>{error}</Text>}
             <PrimaryButton
               title={editing ? (busy ? 'Saving…' : 'Save Changes') : 'Edit Profile'}
               onPress={editing ? () => { void saveProfile(); } : () => { setError(''); setEditing(true); }}
@@ -209,14 +225,14 @@ export default function ProfileScreen() {
                 }}
                 style={styles.cancel}
               >
-                <Text style={styles.cancelText}>Cancel</Text>
+                <Text style={[styles.cancelText, { color: palette.muted }]}>Cancel</Text>
               </Pressable>
             )}
           </View>
 
-          <Pressable style={styles.logout} onPress={() => { void logout(); }} accessibilityRole="button">
-            <MaterialCommunityIcons name="logout" size={18} color={colors.red} />
-            <Text style={styles.logoutText}>Log out</Text>
+          <Pressable style={[styles.logout, { borderColor: palette.border }]} onPress={() => { void logout(); }} accessibilityRole="button">
+            <MaterialCommunityIcons name="logout" size={18} color={palette.red} />
+            <Text style={[styles.logoutText, { color: palette.red }]}>Log out</Text>
           </Pressable>
         </ScrollView>
       </KeyboardAvoidingView>

@@ -1,17 +1,19 @@
 import React, { useEffect } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { router, Stack, useSegments } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { TaskProvider } from '@/context/TaskContext';
 import { AccountProvider, useAccount } from '@/context/AccountContext';
+import { ThemeProvider, useTheme } from '@/context/ThemeContext';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { configureNotificationHandler } from '@/services/device';
-import colors from '@/constants/colors';
 
 configureNotificationHandler();
 
 function AppRoutes() {
   const { ready, signedIn, profile } = useAccount();
+  const { isDark, palette } = useTheme();
   const segments = useSegments();
   const firstSegment = segments[0];
 
@@ -28,7 +30,8 @@ function AppRoutes() {
   }, [firstSegment, profile, ready, signedIn]);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: palette.background }]}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right' }}>
         <Stack.Screen name="index" />
         <Stack.Screen name="(tabs)" />
@@ -40,8 +43,8 @@ function AppRoutes() {
         <Stack.Screen name="register" />
       </Stack>
       {!ready && (
-        <View style={styles.loading}>
-          <ActivityIndicator color={colors.primary} />
+        <View style={[styles.loading, { backgroundColor: palette.background }]}>
+          <ActivityIndicator color={palette.primary} />
         </View>
       )}
     </View>
@@ -58,7 +61,6 @@ const styles = StyleSheet.create({
     left: 0,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.background,
   },
 });
 
@@ -66,11 +68,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ErrorBoundary>
-        <AccountProvider>
-          <TaskProvider>
-            <AppRoutes />
-          </TaskProvider>
-        </AccountProvider>
+        <ThemeProvider>
+          <AccountProvider>
+            <TaskProvider>
+              <AppRoutes />
+            </TaskProvider>
+          </AccountProvider>
+        </ThemeProvider>
       </ErrorBoundary>
     </SafeAreaProvider>
   );

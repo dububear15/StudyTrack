@@ -3,7 +3,8 @@ import * as ImagePicker from 'expo-image-picker';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 
-const REMINDER_CHANNEL_ID = 'studytrack-reminders';
+// v2 ensures Android creates a HIGH importance channel for visible heads-up banners
+const REMINDER_CHANNEL_ID = 'studytrack-reminders-v2';
 
 export type PhotoResult =
   | { status: 'selected'; uri: string }
@@ -111,7 +112,9 @@ export async function scheduleTaskReminder(
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync(REMINDER_CHANNEL_ID, {
       name: 'Study reminders',
-      importance: AndroidImportance.DEFAULT,
+      importance: AndroidImportance.HIGH,
+      sound: 'default',
+      vibrationPattern: [0, 250, 250, 250],
     });
   }
 
@@ -140,6 +143,7 @@ export async function scheduleTaskReminder(
       title: `Study reminder: ${task.title}`,
       body: `Subject: ${task.subject}`,
       sound: 'default',
+      data: { taskId: task.id },
     },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
@@ -158,5 +162,15 @@ export async function cancelTaskReminder(notificationId: string): Promise<void> 
     await Notifications.cancelScheduledNotificationAsync(notificationId);
   } catch {
     // Ignore if the reminder already fired or was cleared
+  }
+}
+
+export async function getScheduledReminderIds(): Promise<string[]> {
+  if (Platform.OS === 'web') return [];
+  try {
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    return scheduled.map(item => item.identifier);
+  } catch {
+    return [];
   }
 }

@@ -4,6 +4,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import ScreenContainer from '@/components/ScreenContainer';
 import StatusView from '@/components/StatusView';
 import { useTasks } from '@/context/TaskContext';
+import { useTheme } from '@/context/ThemeContext';
 import { formatLocalDate, getTaskDateStatus } from '@/utils/taskDates';
 import colors from '@/constants/colors';
 
@@ -15,6 +16,7 @@ interface SubjectProgress {
 
 export default function ProgressScreen() {
   const { tasks, loading, refreshing, error, refreshTasks } = useTasks();
+  const { palette } = useTheme();
 
   const completedTasks = useMemo(() => tasks.filter(task => task.completed), [tasks]);
   const openTasks = useMemo(() => tasks.filter(task => !task.completed), [tasks]);
@@ -70,8 +72,8 @@ export default function ProgressScreen() {
           />
         )}
       >
-        <Text style={styles.heading}>Progress</Text>
-        <Text style={styles.subtitle}>A clear view of the work you have completed.</Text>
+        <Text style={[styles.heading, { color: palette.text }]}>Progress</Text>
+        <Text style={[styles.subtitle, { color: palette.muted }]}>A clear view of the work you have completed.</Text>
 
         {loading ? (
           <View style={styles.stateWrap}>
@@ -104,14 +106,14 @@ export default function ProgressScreen() {
               />
             )}
 
-            <View style={styles.overview}>
-              <View style={[styles.circle, tasks.length > 0 && styles.circleActive]}>
-                <Text style={styles.percent}>{percent}%</Text>
-                <Text style={styles.completedLabel}>completed</Text>
+            <View style={[styles.overview, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+              <View style={[styles.circle, { borderColor: palette.chip }, tasks.length > 0 && { borderTopColor: palette.primary, borderRightColor: palette.primary }]}>
+                <Text style={[styles.percent, { color: palette.text }]}>{percent}%</Text>
+                <Text style={[styles.completedLabel, { color: palette.muted }]}>completed</Text>
               </View>
               <View style={styles.overviewCopy}>
-                <Text style={styles.overviewTitle}>{completed} of {tasks.length} tasks</Text>
-                <Text style={styles.overviewText}>
+                <Text style={[styles.overviewTitle, { color: palette.text }]}>{completed} of {tasks.length} tasks</Text>
+                <Text style={[styles.overviewText, { color: palette.muted }]}>
                   {tasks.length === 0
                     ? 'Add tasks to start tracking your study progress.'
                     : `${openTasks.length} still open${overdue ? ` · ${overdue} overdue` : ''}`}
@@ -120,43 +122,43 @@ export default function ProgressScreen() {
             </View>
 
             <View style={styles.stats}>
-              <View style={styles.statBox}>
-                <Text style={[styles.statNumber, { color: colors.green }]}>{completed}</Text>
-                <Text style={styles.statLabel}>Completed</Text>
+              <View style={[styles.statBox, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                <Text style={[styles.statNumber, { color: palette.green }]}>{completed}</Text>
+                <Text style={[styles.statLabel, { color: palette.muted }]}>Completed</Text>
               </View>
-              <View style={styles.statBox}>
-                <Text style={styles.statNumber}>{openTasks.length}</Text>
-                <Text style={styles.statLabel}>Open</Text>
+              <View style={[styles.statBox, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                <Text style={[styles.statNumber, { color: palette.text }]}>{openTasks.length}</Text>
+                <Text style={[styles.statLabel, { color: palette.muted }]}>Open</Text>
               </View>
-              <View style={styles.statBox}>
-                <Text style={[styles.statNumber, overdue > 0 && { color: colors.red }]}>{overdue}</Text>
-                <Text style={styles.statLabel}>Overdue</Text>
+              <View style={[styles.statBox, { backgroundColor: palette.surface, borderColor: palette.border }]}>
+                <Text style={[styles.statNumber, { color: overdue > 0 ? palette.red : palette.text }]}>{overdue}</Text>
+                <Text style={[styles.statLabel, { color: palette.muted }]}>Overdue</Text>
               </View>
             </View>
 
-            <View style={styles.onTimeCard}>
-              <MaterialCommunityIcons name="clock-check-outline" size={19} color={colors.primary} />
-              <Text style={styles.onTimeText}>On time</Text>
-              <Text style={styles.onTimeValue}>{onTimePercent === null ? '—' : `${onTimePercent}%`}</Text>
-              <Text style={styles.onTimeNote}>
+            <View style={[styles.onTimeCard, { backgroundColor: palette.lightBlue }]}>
+              <MaterialCommunityIcons name="clock-check-outline" size={19} color={palette.primary} />
+              <Text style={[styles.onTimeText, { color: palette.text }]}>On time</Text>
+              <Text style={[styles.onTimeValue, { color: palette.primary }]}>{onTimePercent === null ? '—' : `${onTimePercent}%`}</Text>
+              <Text style={[styles.onTimeNote, { color: palette.muted }]}>
                 {datedCompleted.length ? `${onTimeCount} of ${datedCompleted.length} completed tasks` : 'No dated completions yet'}
               </Text>
             </View>
 
-            <Text style={styles.section}>Completed in the last 7 days</Text>
-            <View style={styles.chart}>
+            <Text style={[styles.section, { color: palette.text }]}>Completed in the last 7 days</Text>
+            <View style={[styles.chart, { backgroundColor: palette.surface, borderColor: palette.border }]}>
               {bars.map(item => (
                 <View key={item.key} style={styles.barColumn}>
-                  <Text style={styles.barValue}>{item.value || ''}</Text>
-                  <View style={styles.barTrack}>
-                    <View style={[styles.bar, { height: `${item.value ? Math.max(10, (item.value / max) * 100) : 0}%` }]} />
+                  <Text style={[styles.barValue, { color: palette.muted }]}>{item.value || ''}</Text>
+                  <View style={[styles.barTrack, { backgroundColor: palette.subtle }]}>
+                    <View style={[styles.bar, { backgroundColor: palette.primary, height: `${item.value ? Math.max(10, (item.value / max) * 100) : 0}%` }]} />
                   </View>
-                  <Text style={styles.day}>{item.label}</Text>
+                  <Text style={[styles.day, { color: palette.muted }]}>{item.label}</Text>
                 </View>
               ))}
             </View>
 
-            <Text style={styles.section}>Progress by subject</Text>
+            <Text style={[styles.section, { color: palette.text }]}>Progress by subject</Text>
             {subjects.length === 0 ? (
               <StatusView
                 mode="empty"
@@ -167,23 +169,23 @@ export default function ProgressScreen() {
             ) : subjects.map(subject => {
               const rate = Math.round((subject.completed / subject.total) * 100);
               return (
-                <View key={subject.name} style={styles.subjectCard}>
+                <View key={subject.name} style={[styles.subjectCard, { backgroundColor: palette.surface, borderColor: palette.border }]}>
                   <View style={styles.subjectTop}>
-                    <Text style={styles.subjectName} numberOfLines={1}>{subject.name}</Text>
-                    <Text style={styles.subjectCount}>{subject.completed}/{subject.total} done</Text>
+                    <Text style={[styles.subjectName, { color: palette.text }]} numberOfLines={1}>{subject.name}</Text>
+                    <Text style={[styles.subjectCount, { color: palette.muted }]}>{subject.completed}/{subject.total} done</Text>
                   </View>
-                  <View style={styles.progressTrack}>
-                    <View style={[styles.progressFill, { width: `${rate}%` }]} />
+                  <View style={[styles.progressTrack, { backgroundColor: palette.subtle }]}>
+                    <View style={[styles.progressFill, { backgroundColor: palette.primary, width: `${rate}%` }]} />
                   </View>
                 </View>
               );
             })}
 
-            <View style={styles.tip}>
-              <MaterialCommunityIcons name="trophy-outline" size={22} color={colors.primary} />
+            <View style={[styles.tip, { backgroundColor: palette.lightBlue }]}>
+              <MaterialCommunityIcons name="trophy-outline" size={22} color={palette.primary} />
               <View style={styles.tipCopy}>
-                <Text style={styles.tipTitle}>{completed ? 'Keep your momentum' : 'Your progress starts here'}</Text>
-                <Text style={styles.tipText}>
+                <Text style={[styles.tipTitle, { color: palette.text }]}>{completed ? 'Keep your momentum' : 'Your progress starts here'}</Text>
+                <Text style={[styles.tipText, { color: palette.muted }]}>
                   {completed ? 'Every completed task brings you closer to your goals.' : 'Check off tasks as you finish them to see your progress grow.'}
                 </Text>
               </View>

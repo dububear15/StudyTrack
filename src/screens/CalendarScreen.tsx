@@ -6,6 +6,7 @@ import ScreenContainer from '@/components/ScreenContainer';
 import StatusView from '@/components/StatusView';
 import TaskCard from '@/components/TaskCard';
 import { useTasks } from '@/context/TaskContext';
+import { useTheme } from '@/context/ThemeContext';
 import { useTaskReminder } from '@/hooks/useTaskReminder';
 import { addDays, formatLocalDate, getWeekStart } from '@/utils/taskDates';
 import colors from '@/constants/colors';
@@ -21,6 +22,7 @@ export default function CalendarScreen() {
     deleteTask,
   } = useTasks();
   const { reminders, toggleReminder } = useTaskReminder();
+  const { palette } = useTheme();
   const [selectedKey, setSelectedKey] = useState(() => formatLocalDate(new Date()));
   const selectedDate = useMemo(() => {
     const [year, month, day] = selectedKey.split('-').map(Number);
@@ -68,25 +70,25 @@ export default function CalendarScreen() {
     <View>
       <View style={styles.topLine}>
         <Pressable onPress={goBack} style={styles.back} accessibilityRole="button" accessibilityLabel="Back to home">
-          <MaterialCommunityIcons name="arrow-left" size={22} color={colors.text} />
+          <MaterialCommunityIcons name="arrow-left" size={22} color={palette.text} />
         </Pressable>
-        <Text style={styles.heading}>Weekly Planner</Text>
-        <Pressable onPress={() => setSelectedKey(todayKey)} style={styles.todayButton} accessibilityRole="button">
-          <Text style={styles.todayText}>Today</Text>
+        <Text style={[styles.heading, { color: palette.text }]}>Weekly Planner</Text>
+        <Pressable onPress={() => setSelectedKey(todayKey)} style={[styles.todayButton, { backgroundColor: palette.lightBlue }]} accessibilityRole="button">
+          <Text style={[styles.todayText, { color: palette.primary }]}>Today</Text>
         </Pressable>
       </View>
 
       <View style={styles.weekHeader}>
-        <Pressable onPress={() => moveWeek(-1)} style={styles.weekArrow} accessibilityRole="button" accessibilityLabel="Previous week">
-          <MaterialCommunityIcons name="chevron-left" size={23} color={colors.text} />
+        <Pressable onPress={() => moveWeek(-1)} style={[styles.weekArrow, { backgroundColor: palette.surface, borderColor: palette.border }]} accessibilityRole="button" accessibilityLabel="Previous week">
+          <MaterialCommunityIcons name="chevron-left" size={23} color={palette.text} />
         </Pressable>
-        <Text style={styles.weekLabel}>{weekLabel}</Text>
-        <Pressable onPress={() => moveWeek(1)} style={styles.weekArrow} accessibilityRole="button" accessibilityLabel="Next week">
-          <MaterialCommunityIcons name="chevron-right" size={23} color={colors.text} />
+        <Text style={[styles.weekLabel, { color: palette.text }]}>{weekLabel}</Text>
+        <Pressable onPress={() => moveWeek(1)} style={[styles.weekArrow, { backgroundColor: palette.surface, borderColor: palette.border }]} accessibilityRole="button" accessibilityLabel="Next week">
+          <MaterialCommunityIcons name="chevron-right" size={23} color={palette.text} />
         </Pressable>
       </View>
 
-      <View style={styles.dayStrip}>
+      <View style={[styles.dayStrip, { backgroundColor: palette.surface, borderColor: palette.border }]}>
         {weekDays.map(date => {
           const key = formatLocalDate(date);
           const count = tasks.filter(task => task.dueDate === key && !task.completed).length;
@@ -95,16 +97,16 @@ export default function CalendarScreen() {
             <Pressable
               key={key}
               onPress={() => setSelectedKey(key)}
-              style={[styles.day, isSelected && styles.selectedDay]}
+              style={[styles.day, isSelected && { backgroundColor: palette.primary }]}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={`${date.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}, ${count} open tasks`}
             >
-              <Text style={[styles.weekday, isSelected && styles.selectedText]}>
+              <Text style={[styles.weekday, { color: isSelected ? '#FFFFFF' : palette.muted }]}>
                 {date.toLocaleDateString(undefined, { weekday: 'short' })}
               </Text>
-              <Text style={[styles.dayNumber, isSelected && styles.selectedText]}>{date.getDate()}</Text>
-              <View style={[styles.dayDot, count > 0 && styles.activeDot, isSelected && styles.selectedDot]} />
+              <Text style={[styles.dayNumber, { color: isSelected ? '#FFFFFF' : palette.text }]}>{date.getDate()}</Text>
+              <View style={[styles.dayDot, count > 0 && { backgroundColor: isSelected ? '#FFFFFF' : palette.primary }]} />
             </Pressable>
           );
         })}
@@ -112,12 +114,12 @@ export default function CalendarScreen() {
 
       <View style={styles.agendaHeader}>
         <View>
-          <Text style={styles.agendaTitle}>{selectedDate.toLocaleDateString(undefined, { weekday: 'long' })}</Text>
-          <Text style={styles.agendaSubtitle}>
+          <Text style={[styles.agendaTitle, { color: palette.text }]}>{selectedDate.toLocaleDateString(undefined, { weekday: 'long' })}</Text>
+          <Text style={[styles.agendaSubtitle, { color: palette.muted }]}>
             {selectedDate.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })} · {selectedTasks.length} {selectedTasks.length === 1 ? 'task' : 'tasks'}
           </Text>
         </View>
-        <Pressable onPress={() => router.push({ pathname: '/add-task', params: { date: selectedKey } })} style={styles.addButton} accessibilityRole="button">
+        <Pressable onPress={() => router.push({ pathname: '/add-task', params: { date: selectedKey } })} style={[styles.addButton, { backgroundColor: palette.primary }]} accessibilityRole="button">
           <MaterialCommunityIcons name="plus" size={18} color="#FFFFFF" />
           <Text style={styles.addText}>Add</Text>
         </Pressable>
@@ -170,7 +172,7 @@ export default function CalendarScreen() {
 
   const footer = !loading && backlog.length > 0 ? (
     <View>
-      <Text style={styles.backlogHeading}>Needs a due date</Text>
+      <Text style={[styles.backlogHeading, { color: palette.text }]}>Needs a due date</Text>
       {backlog.slice(0, 3).map(task => (
         <TaskCard
           key={task.id}

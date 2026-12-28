@@ -2,15 +2,9 @@ import React from 'react';
 import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { getTaskType } from '@/constants/taskTypes';
+import { useTheme } from '@/context/ThemeContext';
 import type { Task, TaskPriority } from '@/types/studytrack';
 import { parseLocalDate, startOfDay } from '@/utils/taskDates';
-import colors from '@/constants/colors';
-
-const priorityColors: Record<TaskPriority, string> = {
-  Urgent: colors.red,
-  Medium: colors.orange,
-  'No Rush': colors.green,
-};
 
 function getDueLabel(task: Task): { label: string; overdue: boolean } {
   if (!task.dueDate) return { label: 'No due date', overdue: false };
@@ -49,12 +43,18 @@ function TaskCard({
   onEdit,
   onDelete,
 }: TaskCardProps) {
-  const priorityColor = priorityColors[task.priority] || colors.muted;
+  const { palette } = useTheme();
+  const priorityColors: Record<TaskPriority, string> = {
+    Urgent: palette.red,
+    Medium: palette.orange,
+    'No Rush': palette.green,
+  };
+  const priorityColor = priorityColors[task.priority] || palette.muted;
   const dueLabel = getDueLabel(task);
   const taskType = getTaskType(task.type);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, { backgroundColor: palette.surface, borderColor: palette.border }]}>
       <View style={styles.topRow}>
         <Pressable
           onPress={() => onToggle(task.id)}
@@ -66,23 +66,25 @@ function TaskCard({
           <MaterialCommunityIcons
             name={task.completed ? 'checkbox-marked' : 'checkbox-blank-outline'}
             size={21}
-            color={task.completed ? colors.green : colors.muted}
+            color={task.completed ? palette.green : palette.muted}
           />
         </Pressable>
 
         <View style={styles.main}>
-          <Text style={[styles.title, task.completed && styles.done]}>
+          <Text style={[styles.title, { color: task.completed ? palette.muted : palette.text }, task.completed && styles.done]}>
             {task.title}
           </Text>
 
-          <Text style={styles.subject}>{task.subject}</Text>
+          <Text style={[styles.subject, { color: palette.muted }]}>{task.subject}</Text>
 
           <View style={styles.metaRow}>
-            <View style={styles.typeBadge}>
-              <MaterialCommunityIcons name={taskType.icon} size={12} color={colors.primary} />
-              <Text style={styles.typeText}>{taskType.label}</Text>
+            <View style={[styles.typeBadge, { backgroundColor: palette.lightBlue }]}>
+              <MaterialCommunityIcons name={taskType.icon} size={12} color={palette.primary} />
+              <Text style={[styles.typeText, { color: palette.primary }]}>{taskType.label}</Text>
             </View>
-            {!!task.durationMinutes && <Text style={styles.duration}>{task.durationMinutes} min</Text>}
+            {!!task.durationMinutes && (
+              <Text style={[styles.duration, { color: palette.muted }]}>{task.durationMinutes} min</Text>
+            )}
           </View>
 
           <View style={[styles.priority, { backgroundColor: `${priorityColor}20` }]}>
@@ -95,9 +97,9 @@ function TaskCard({
             <MaterialCommunityIcons
               name="calendar-month-outline"
               size={13}
-              color={colors.muted}
+              color={dueLabel.overdue ? palette.red : palette.muted}
             />
-            <Text style={[styles.date, dueLabel.overdue && styles.overdue]}>
+            <Text style={[styles.date, { color: dueLabel.overdue ? palette.red : palette.muted }, dueLabel.overdue && styles.overdue]}>
               {dueLabel.label}
             </Text>
           </View>
@@ -115,7 +117,7 @@ function TaskCard({
               <MaterialCommunityIcons
                 name={hasReminder ? 'bell-ring' : 'bell-outline'}
                 size={18}
-                color={hasReminder ? colors.primary : colors.muted}
+                color={hasReminder ? palette.primary : palette.muted}
               />
             </Pressable>
           )}
@@ -130,7 +132,7 @@ function TaskCard({
             <MaterialCommunityIcons
               name="pencil-outline"
               size={18}
-              color={colors.muted}
+              color={palette.muted}
             />
           </Pressable>
 
@@ -144,7 +146,7 @@ function TaskCard({
             <MaterialCommunityIcons
               name="delete-outline"
               size={18}
-              color={colors.muted}
+              color={palette.muted}
             />
           </Pressable>
         </View>
@@ -157,9 +159,7 @@ export default React.memo(TaskCard);
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: 12,
     padding: 11,
     marginBottom: 9,
@@ -191,23 +191,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   title: {
-    color: colors.text,
     fontSize: 13,
     fontWeight: '700',
   },
   done: {
     textDecorationLine: 'line-through',
-    color: colors.muted,
   },
   subject: {
-    color: colors.muted,
     fontSize: 11,
     marginTop: 3,
   },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
-  typeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: colors.lightBlue, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 10 },
-  typeText: { color: colors.primary, fontSize: 9, fontWeight: '700' },
-  duration: { color: colors.muted, fontSize: 9 },
+  typeBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 7, paddingVertical: 3, borderRadius: 10 },
+  typeText: { fontSize: 9, fontWeight: '700' },
+  duration: { fontSize: 9 },
   priority: {
     alignSelf: 'flex-start',
     paddingHorizontal: 8,
@@ -226,10 +223,9 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   date: {
-    color: colors.muted,
     fontSize: 10,
   },
-  overdue: { color: colors.red, fontWeight: '700' },
+  overdue: { fontWeight: '700' },
   actions: {
     flexDirection: 'row',
     gap: 12,

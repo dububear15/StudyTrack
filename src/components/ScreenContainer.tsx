@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import colors from '@/constants/colors';
+import { useTheme } from '@/context/ThemeContext';
 
 export interface ScreenContainerProps {
   children: React.ReactNode;
@@ -9,8 +9,9 @@ export interface ScreenContainerProps {
 }
 
 export default function ScreenContainer({ children, style }: ScreenContainerProps) {
+  const { palette } = useTheme();
   return (
-    <SafeAreaView style={styles.safeArea}>
+    <SafeAreaView style={[styles.safeArea, { backgroundColor: palette.background }]}>
       <View style={[styles.content, style]}>
         {children}
       </View>
@@ -21,7 +22,6 @@ export default function ScreenContainer({ children, style }: ScreenContainerProp
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: colors.background,
   },
   content: {
     flex: 1,

@@ -2,7 +2,7 @@ import React from 'react';
 import { Tabs, router } from 'expo-router';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTasks } from '@/context/TaskContext';
-import colors from '@/constants/colors';
+import { useTheme } from '@/context/ThemeContext';
 
 type IconName = React.ComponentProps<typeof MaterialCommunityIcons>['name'];
 
@@ -15,32 +15,33 @@ const iconNames: Record<string, [IconName, IconName]> = {
 
 export default function TabLayout() {
   const { tasks } = useTasks();
+  const { palette } = useTheme();
   const openCount = tasks.filter(task => !task.completed).length;
 
   return (
     <Tabs
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.muted,
+        tabBarActiveTintColor: palette.primary,
+        tabBarInactiveTintColor: palette.muted,
         tabBarLabelStyle: { fontSize: 10, fontWeight: '600' },
         tabBarStyle: {
           height: 61,
           paddingTop: 5,
           paddingBottom: 5,
-          backgroundColor: '#FFFFFF',
-          borderTopColor: colors.border,
+          backgroundColor: palette.surface,
+          borderTopColor: palette.border,
         },
         tabBarIcon: ({ color, size, focused }) => {
           if (route.name === 'add') {
-            return <MaterialCommunityIcons name="plus-circle" size={31} color={colors.primary} />;
+            return <MaterialCommunityIcons name="plus-circle" size={31} color={palette.primary} />;
           }
           const names = iconNames[route.name] || ['circle', 'circle'];
           return (
             <MaterialCommunityIcons
               name={focused ? names[0] : names[1]}
               size={size + 1}
-              color={typeof color === 'string' ? color : colors.muted}
+              color={typeof color === 'string' ? color : palette.muted}
             />
           );
         },
@@ -52,7 +53,7 @@ export default function TabLayout() {
         options={{
           title: 'Tasks',
           tabBarBadge: openCount > 0 ? openCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.primary, color: '#FFFFFF', fontSize: 10 },
+          tabBarBadgeStyle: { backgroundColor: palette.primary, color: '#FFFFFF', fontSize: 10 },
         }}
       />
       <Tabs.Screen
