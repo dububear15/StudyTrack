@@ -23,9 +23,10 @@ StudyTrack is an Expo / React Native mobile app that helps students plan assignm
 - **Weekly Planner:** Browse tasks day by day across weeks, jump to Today, add a task pre-filled for the selected date, and review undated backlog tasks.
 - **Progress Dashboard:** View overall completion percentage, open/overdue counts, accurate on-time completion rate (ignoring completions without valid timestamps), 7-day completion bar chart, and per-subject progress bars.
 - **Device Features:**
-  - **Profile Photo:** Pick from gallery or take a square-cropped photo with the camera. Permissions are asked *only when tapped*, with friendly handling for Deny and Blocked (**Open Settings**).
-  - **Study Reminders:** Schedule or cancel a local 5-second test notification on any open task (or from Settings). Requests permission *only when tapped* and handles Deny/Blocked.
-- **Offline & Error Resilience:** Loading, empty, and error cards with a **Retry** button and pull-to-refresh on all data screens (`Home`, `Tasks`, `Weekly Planner`, `Progress`), a 12-second request timeout, plain-English error messages, and an app-wide `ErrorBoundary`.
+  - **Profile Photo:** Pick from gallery or take a square-cropped photo with the camera (stored per user account). Permissions are asked *only when tapped*, with friendly handling for Deny and Blocked (**Open Settings**).
+  - **Study Reminders:** Schedule or cancel a local 5-second notification on any open task (or from Settings). Requests permission *only when tapped*, uses a high-importance Android channel, handles Deny/Blocked, and auto-clears when fired, completed, or deleted.
+- **Settings & Personalization:** Working **Dark Mode / Light Mode** toggle saved across restarts, in-app **About StudyTrack** and **App Version** modals, and per-user profile stats (`Open`, `Completed`, `Overdue`), password visibility toggles, and logout confirmation modal.
+- **Offline & Error Resilience:** Loading, empty, and error cards with a **Retry** button and pull-to-refresh on all data screens (`Home`, `Tasks`, `Weekly Planner`, `Progress`), a 12-second request timeout, plain-English error messages, Web-safe alert/confirm helpers, and an app-wide `ErrorBoundary`.
 
 ---
 
@@ -165,13 +166,16 @@ Last verified output in this workspace:
 
 ---
 
-## Building the Android APK (EAS Build)
+## EAS Preview Build
+
+- **Expo Project:** `https://expo.dev/accounts/ponieexoxo/projects/studytrack`
+- **Preview APK Build URL:** *(paste the exact `eas build` URL here)*
 
 ```bash
 # 1. Sign in to Expo
 eas login
 
-# 2. Link the project (adds extra.eas.projectId to app.json)
+# 2. Link the project (already configured for @ponieexoxo/studytrack)
 eas build:configure
 
 # 3. Set public Supabase environment variables for the preview APK
@@ -184,21 +188,46 @@ eas build --platform android --profile preview
 
 ---
 
-## Functionality Log & Honest Status
+## Functionality Log (Video Timestamps)
+
+*(Update the `00:00` timestamps after editing your final recording, and paste this same table into your YouTube / Google Drive video description.)*
+
+| Functionality | Shown at (minutes:seconds) | Presented by |
+| :--- | :---: | :--- |
+| Introduction (app, problem, target users, team) | `00:00` | Member name |
+| Clean launch from installed APK (icon, splash, signed-out start) | `00:00` | Member name |
+| Sign up, sign in & form validation | `00:00` | Member name |
+| Add task (inline validation & duplicate warning) | `00:00` | Member name |
+| Edit, complete & delete task (confirmation dialog) | `00:00` | Member name |
+| Shared state sync (Home, Tasks badge, Weekly Planner, Progress) | `00:00` | Member name |
+| Search & filters persisted after restart (Zustand + AsyncStorage) | `00:00` | Member name |
+| Backend persistence & 2-account Row Level Security (Supabase) | `00:00` | Member name |
+| Loading, empty & offline error state with Retry (Airplane Mode) | `00:00` | Member name |
+| Device feature: Profile photo (permission allowed & denied) | `00:00` | Member name |
+| Device feature: Local study reminder (5-sec notification) | `00:00` | Member name |
+| Settings: Dark Mode toggle, About & Version modals, Profile stats & logout | `00:00` | Member name |
+| Automated tests (`npm test`) & TypeScript check (`npm run typecheck`) | `00:00` | Member name |
+| Performance optimization & before/after result | `00:00` | Member name |
+| EAS build page & GitHub repository (commits & contributors) | `00:00` | Member name |
+| Limitations & future improvements | `00:00` | Member name |
+
+---
+
+## Implementation Status Log
 
 | Area | Status | Notes |
 | :--- | :--- | :--- |
-| Schema (`profiles`, `subjects`, `tasks`) + RLS + CHECK constraints | Ready in repo | Run `supabase/schema.sql` in your Supabase SQL Editor and test with 2 accounts |
+| Schema (`profiles`, `subjects`, `tasks`) + RLS + CHECK constraints | Configured in Supabase | Run from `supabase/schema.sql`; verify isolation with 2 accounts |
 | Services layer (`supabase.ts`, `authApi.ts`, `tasksApi.ts`, `device.ts`) | Verified (types/lint) | No screen calls Supabase directly |
-| Session persistence, timeout & expired-session redirect | Verified (types/lint) | Test live with your `.env` + Airplane Mode |
+| Session persistence, timeout & expired-session redirect | Verified (types/lint) | Live-test with Airplane Mode on the APK |
 | Loading / empty / error + Retry + pull-to-refresh on all data screens | Verified (tests + types/lint) | `TasksScreen` error + Retry covered by Jest |
 | Strict TypeScript (no `any`) + Typed Routes | Verified (`tsc --noEmit`) | Zero errors across app and tests |
-| Zustand persisted filters & profile/reminder stores | Verified (types/lint/tests) | Uses `studytrack:filters:v1` & `studytrack:profile:v1` |
+| Zustand persisted filters, dark mode, profile photo (per user) & reminders | Verified (types/lint/tests) | Uses `studytrack:filters:v1` & `studytrack:profile:v1` |
 | Inline validation & duplicate-task warning | Verified (unit tests + types) | Covers `AddTask`, `Register`, `Login`, `Profile` |
-| Profile photo (camera/library) & local reminders | Verified (types/lint) | Test runtime permission prompts on a physical Android device / APK |
+| Profile photo (camera/library) & local reminders | Verified (types/lint) | Live-test Allow/Deny on installed Android APK |
 | Unit, component & mocked screen tests (9 tests) | Verified (`npm test`) | All 3 suites passing |
-| Performance (`React.memo`, `useCallback`, `FlatList` tuning) | Verified (code) | See measurement instructions in `DECISIONS.md` |
-| Custom icon, adaptive icon, splash screen & `eas.json` | Verified (JSON + visual check) | Run `eas build --platform android --profile preview` for the APK |
+| Performance (`React.memo`, `useCallback`, `FlatList` tuning) | Applied in code | Record before/after render count for the video |
+| Custom icon, adaptive icon, splash screen & EAS preview APK | Installed on device | Paste final EAS build URL above |
 
 ---
 
@@ -227,10 +256,13 @@ Git history in this repository (`git log --stat`) shows **one real contributor**
 
 ## Before Final Submission Checklist
 
-- [ ] Copy `.env.example` → `.env` locally (never commit `.env` or any secret key).
-- [ ] Run `supabase/schema.sql` in Supabase and verify RLS with **two** separate accounts.
-- [ ] Test **Airplane Mode** error + **Retry**, **camera/library** Deny & Blocked, and **5-second reminder** on a real phone/APK.
-- [ ] Build the APK with `eas build --platform android --profile preview` and add the preview link/screenshot here.
+- [x] Copy `.env.example` → `.env` locally (never commit `.env` or any secret key).
+- [x] Run `supabase/schema.sql` in Supabase (`profiles`, `subjects`, `tasks` created with RLS).
+- [x] Build & install the Android preview APK via EAS.
+- [ ] Commit & push `app.json` (linked to EAS) and paste the exact EAS build URL in this README.
+- [ ] Verify RLS with **two** separate accounts, **Airplane Mode** error + **Retry**, **camera/library** Allow & Deny, and **5-second reminder** on the installed APK.
+- [ ] Capture before/after render-count measurement for the `React.memo` optimization.
 - [ ] Add real app screenshots to `docs/screenshots/`.
-- [ ] Remove `tmp/brief-review/` from Git if you don't want the rubric PDF images inside your public repo.
-- [ ] Record your edited video (≤ 20 minutes) following [`RECORDING_SCRIPT.md`](./RECORDING_SCRIPT.md).
+- [ ] Fill in video timestamps in the **Functionality Log** table above (and in the video description).
+- [ ] Record your edited video (≤ 20 minutes), name it **`IT313_FinalProject_TeamName_StudyTrack`**, following [`RECORDING_SCRIPT.md`](./RECORDING_SCRIPT.md).
+- [ ] Submit video link, GitHub link, and EAS build link via the Villanueva Campus Google Form: `https://forms.gle/tRciekgfVMsmnRS17`.
