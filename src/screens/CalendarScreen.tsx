@@ -1,5 +1,5 @@
 import React, { useCallback, useMemo, useState } from 'react';
-import { Alert, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import ScreenContainer from '@/components/ScreenContainer';
@@ -8,6 +8,7 @@ import TaskCard from '@/components/TaskCard';
 import { useTasks } from '@/context/TaskContext';
 import { useTheme } from '@/context/ThemeContext';
 import { useTaskReminder } from '@/hooks/useTaskReminder';
+import { confirmAction } from '@/utils/alerts';
 import { addDays, formatLocalDate, getWeekStart } from '@/utils/taskDates';
 import colors from '@/constants/colors';
 
@@ -48,10 +49,13 @@ export default function CalendarScreen() {
   }
 
   const confirmDelete = useCallback((id: string) => {
-    Alert.alert('Delete task', 'Are you sure you want to delete this task?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => { void deleteTask(id); } },
-    ]);
+    confirmAction({
+      title: 'Delete task',
+      message: 'Are you sure you want to delete this task?',
+      confirmLabel: 'Delete',
+      destructive: true,
+      onConfirm: () => { void deleteTask(id); },
+    });
   }, [deleteTask]);
 
   const handleToggle = useCallback((id: string) => {
@@ -201,8 +205,8 @@ export default function CalendarScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => { void refreshTasks(); }}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+            colors={[palette.primary]}
+            tintColor={palette.primary}
           />
         )}
         renderItem={({ item }) => (

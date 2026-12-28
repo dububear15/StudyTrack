@@ -5,10 +5,10 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 export type ThemeMode = 'light' | 'dark';
 
 interface ProfileStoreState {
-  photoUri: string | null;
+  photoUris: Record<string, string>;
   reminders: Record<string, string>;
   themeMode: ThemeMode;
-  setPhotoUri: (uri: string | null) => void;
+  setPhotoUri: (userId: string, uri: string | null) => void;
   setReminder: (taskId: string, notificationId: string) => void;
   clearReminder: (taskId: string) => void;
   setThemeMode: (mode: ThemeMode) => void;
@@ -18,10 +18,16 @@ interface ProfileStoreState {
 export const useProfileStore = create<ProfileStoreState>()(
   persist(
     set => ({
-      photoUri: null,
+      photoUris: {},
       reminders: {},
       themeMode: 'light',
-      setPhotoUri: photoUri => set({ photoUri }),
+      setPhotoUri: (userId, uri) => set(state => {
+        if (!userId) return state;
+        const next = { ...state.photoUris };
+        if (uri) next[userId] = uri;
+        else delete next[userId];
+        return { photoUris: next };
+      }),
       setReminder: (taskId, notificationId) => set(state => ({
         reminders: { ...state.reminders, [taskId]: notificationId },
       })),
@@ -40,7 +46,7 @@ export const useProfileStore = create<ProfileStoreState>()(
       name: 'studytrack:profile:v1',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: state => ({
-        photoUri: state.photoUri,
+        photoUris: state.photoUris,
         reminders: state.reminders,
         themeMode: state.themeMode,
       }),

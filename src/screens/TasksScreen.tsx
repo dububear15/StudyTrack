@@ -1,6 +1,5 @@
 import React, { useCallback, useMemo } from 'react';
 import {
-  Alert,
   FlatList,
   Pressable,
   RefreshControl,
@@ -21,6 +20,7 @@ import { useTaskReminder } from '@/hooks/useTaskReminder';
 import { useFilterStore } from '@/store/useFilterStore';
 import { taskTypeOptions } from '@/constants/taskTypes';
 import type { Task, TaskStatusFilter, TaskTypeFilter } from '@/types/studytrack';
+import { confirmAction } from '@/utils/alerts';
 import { filterTasks } from '@/utils/taskFilters';
 import colors from '@/constants/colors';
 
@@ -53,10 +53,13 @@ export default function TasksScreen() {
   );
 
   const confirmDelete = useCallback((id: string) => {
-    Alert.alert('Delete task', 'Are you sure you want to delete this task?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Delete', style: 'destructive', onPress: () => { void deleteTask(id); } },
-    ]);
+    confirmAction({
+      title: 'Delete task',
+      message: 'Are you sure you want to delete this task?',
+      confirmLabel: 'Delete',
+      destructive: true,
+      onConfirm: () => { void deleteTask(id); },
+    });
   }, [deleteTask]);
 
   const handleToggle = useCallback((id: string) => {
@@ -210,8 +213,8 @@ export default function TasksScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={() => { void refreshTasks(); }}
-            colors={[colors.primary]}
-            tintColor={colors.primary}
+            colors={[palette.primary]}
+            tintColor={palette.primary}
           />
         )}
         renderItem={renderTaskItem}

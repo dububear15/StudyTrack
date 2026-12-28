@@ -1,7 +1,8 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { Alert } from 'react-native';
 import type { Task, TaskInput } from '@/types/studytrack';
 import { useAccount } from './AccountContext';
+import { cancelTaskReminder } from '@/services/device';
+import { useProfileStore } from '@/store/useProfileStore';
 import {
   createTask,
   deleteTaskRecord,
@@ -9,6 +10,7 @@ import {
   updateTaskRecord,
 } from '@/services/tasksApi';
 import { ServiceError } from '@/services/supabase';
+import { showMessage } from '@/utils/alerts';
 
 interface TaskContextValue {
   tasks: Task[];
@@ -118,7 +120,7 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
         await handleSessionExpired(message);
         return false;
       }
-      Alert.alert('Could not save task', message);
+      showMessage('Could not save task', message);
       return false;
     }
   }, [handleSessionExpired, loadedUserId, userId]);
@@ -141,7 +143,7 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
         await handleSessionExpired(message);
         return false;
       }
-      Alert.alert('Could not update task', message);
+      showMessage('Could not update task', message);
       return false;
     }
   }, [handleSessionExpired, userId, visibleTasks]);
@@ -152,13 +154,25 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
     const next: Task = task.completed
       ? { ...task, completed: false, completedAt: undefined }
       : { ...task, completed: true, completedAt: new Date().toISOString() };
-    await updateTask(next);
+    const updated = await updateTask(next);
+    if (updated && next.completed) {
+      const notifId = useProfileStore.getState().reminders[id];
+      if (notifId) {
+        await cancelTaskReminder(notifId);
+        useProfileStore.getState().clearReminder(id);
+      }
+    }
   }, [updateTask, visibleTasks]);
 
   const deleteTask = useCallback(async (id: string): Promise<void> => {
     try {
       if (!userId) throw new ServiceError('Sign in before deleting tasks.');
       await deleteTaskRecord(userId, id);
+      const notifId = useProfileStore.getState().reminders[id];
+      if (notifId) {
+        await cancelTaskReminder(notifId);
+        useProfileStore.getState().clearReminder(id);
+      }
       setTasks(current => current.filter(task => task.id !== id));
       setErrorState({ userId, message: '' });
     } catch (deleteError: unknown) {
@@ -169,7 +183,7 @@ export function TaskProvider({ children }: { children: React.ReactNode }) {
         await handleSessionExpired(message);
         return;
       }
-      Alert.alert('Could not delete task', message);
+      showMessage('Could not delete task', message);
     }
   }, [handleSessionExpired, userId]);
 

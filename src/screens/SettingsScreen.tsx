@@ -69,7 +69,7 @@ const TEST_REMINDER_TASK = {
 };
 
 export default function SettingsScreen() {
-  const { isDark, palette, toggleTheme } = useTheme();
+  const { isDark, palette, setThemeMode } = useTheme();
   const { reminders, feedback, toggleReminder } = useTaskReminder();
   const [infoModal, setInfoModal] = useState<'about' | 'version' | null>(null);
 
@@ -107,13 +107,12 @@ export default function SettingsScreen() {
           <SettingRow
             icon={isDark ? 'weather-night' : 'white-balance-sunny'}
             title="Theme"
-            subtitle={isDark ? 'Dark theme (tap switch for light)' : 'Light theme (tap switch for dark)'}
-            onPress={toggleTheme}
+            subtitle={isDark ? 'Dark theme' : 'Light theme'}
             isLast
             right={(
               <Switch
                 value={isDark}
-                onValueChange={toggleTheme}
+                onValueChange={enabled => setThemeMode(enabled ? 'dark' : 'light')}
                 trackColor={{ false: '#B8C4DA', true: palette.primary }}
                 thumbColor="#FFFFFF"
                 accessibilityLabel="Toggle dark theme"

@@ -36,7 +36,7 @@ export interface AddTaskScreenProps {
 
 export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProps) {
   const { tasks, addTask, updateTask } = useTasks();
-  const { palette } = useTheme();
+  const { isDark, palette } = useTheme();
   const editingTask = useMemo(
     () => tasks.find(task => task.id === taskId),
     [taskId, tasks],
@@ -149,9 +149,18 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
           </View>
 
           {!!duplicateTask && (
-            <View style={styles.warningBanner} accessibilityRole="alert">
-              <MaterialCommunityIcons name="alert-outline" size={18} color="#9A6700" />
-              <Text style={styles.warningText}>
+            <View
+              style={[
+                styles.warningBanner,
+                {
+                  backgroundColor: isDark ? '#332914' : '#FFF8E6',
+                  borderColor: isDark ? palette.orange : '#F4D382',
+                },
+              ]}
+              accessibilityRole="alert"
+            >
+              <MaterialCommunityIcons name="alert-outline" size={18} color={isDark ? '#FDE68A' : '#9A6700'} />
+              <Text style={[styles.warningText, { color: isDark ? '#FDE68A' : '#7A5200' }]}>
                 You already have an open task named “{duplicateTask.title}” for {duplicateTask.subject}
                 {duplicateTask.dueDate ? ` due ${formatShortDate(duplicateTask.dueDate)}` : ''}.
               </Text>
@@ -330,20 +339,20 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
       {Platform.OS === 'ios' && (
         <Modal visible={datePickerVisible} transparent animationType="fade" onRequestClose={() => setDatePickerVisible(false)}>
           <View style={styles.modalOverlay}>
-            <View style={styles.dateModal}>
-              <Text style={styles.modalTitle}>Choose due date</Text>
+            <View style={[styles.dateModal, { backgroundColor: palette.surface, borderColor: palette.border, borderWidth: 1 }]}>
+              <Text style={[styles.modalTitle, { color: palette.text }]}>Choose due date</Text>
               <DateTimePicker
                 value={pickerDate}
                 mode="date"
                 display="spinner"
-                themeVariant="light"
+                themeVariant={isDark ? 'dark' : 'light'}
                 onValueChange={(_event: DateTimePickerChangeEvent, selectedDate: Date) => {
                   setPickerDate(selectedDate);
                 }}
               />
               <View style={styles.modalActions}>
                 <Pressable onPress={() => setDatePickerVisible(false)} style={styles.modalButton}>
-                  <Text style={styles.cancelText}>Cancel</Text>
+                  <Text style={[styles.cancelText, { color: palette.muted }]}>Cancel</Text>
                 </Pressable>
                 <Pressable
                   onPress={() => {
@@ -353,7 +362,7 @@ export default function AddTaskScreen({ taskId, initialDate }: AddTaskScreenProp
                   }}
                   style={styles.modalButton}
                 >
-                  <Text style={styles.doneText}>Done</Text>
+                  <Text style={[styles.doneText, { color: palette.primary }]}>Done</Text>
                 </Pressable>
               </View>
             </View>
